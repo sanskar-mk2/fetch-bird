@@ -10,7 +10,7 @@ session = Session()
 def fetch_tweet(url: str, force: bool = False) -> dict:
     tweet = Tweet(url)
     mapper(tweet, force)
-    x = session.query(TweetModel).get(tweet.tweet_id)
+    x = session.get(TweetModel, tweet.tweet_id)
     d = dict()
     d["url"] = x.url
     d["text"] = x.text
@@ -31,7 +31,7 @@ def fetch_tweet(url: str, force: bool = False) -> dict:
 def mapper(tweet: Tweet, force: bool = False) -> None:
     users = tweet.tweet.includes["users"]
     for user in users:
-        u = session.query(UserModel).get(user.id)
+        u = session.get(UserModel, user.id)
         if not u:
             u = UserModel(
                 user_id=user.id,
@@ -58,7 +58,7 @@ def mapper(tweet: Tweet, force: bool = False) -> None:
             pass
 
     obj = tweet.tweet.data
-    t = session.query(TweetModel).get(obj.id)
+    t = session.get(TweetModel, obj.id)
     if not t:
         t = TweetModel(
             tweet_id=obj.id,
@@ -85,7 +85,7 @@ def mapper(tweet: Tweet, force: bool = False) -> None:
     if "media" in tweet.tweet.includes:
         medias = tweet.tweet.includes["media"]
         for media in medias:
-            m = session.query(MediaModel).get(media.media_key)
+            m = session.get(MediaModel, media.media_key)
             if not m:
                 m = MediaModel(
                     media_id=media.media_key,
